@@ -1,6 +1,8 @@
 /* 学术主页主题：Linear · Slate（默认深色 + 配套浅色双模式） */
 :root,
 :root[data-theme="dark"] {
+    color-scheme: dark;
+    --site-nav-height: 3.15rem;
     --nav-anchor-gap: 1.75rem;
     --overscroll-chrome-size: 100vh;
     --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
@@ -13,8 +15,8 @@
         radial-gradient(52rem 28rem at 50% -10%, rgba(122, 162, 247, 0.11), transparent 72%);
     --bg-dots: rgba(203, 213, 225, 0.055);
 
-    --chrome-glass-bg: rgba(11, 13, 17, 0.76);
-    --chrome-glass-blur: blur(14px) saturate(140%);
+    --chrome-glass-bg: rgba(11, 13, 17, 0.88);
+    --chrome-glass-blur: blur(18px) saturate(150%);
 
     --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.011) 100%);
     --entry-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.026) 0%, rgba(255, 255, 255, 0.008) 100%);
@@ -47,13 +49,14 @@
 
 /* Linear · Slate 浅色模式 */
 :root[data-theme="light"] {
+    color-scheme: light;
     --bg-canvas: #f6f8fb;
     --bg-ambient:
         radial-gradient(54rem 26rem at 50% -10%, rgba(59, 130, 246, 0.07), transparent 72%);
     --bg-dots: rgba(15, 23, 42, 0.055);
 
-    --chrome-glass-bg: rgba(246, 248, 251, 0.80);
-    --chrome-glass-blur: blur(14px) saturate(140%);
+    --chrome-glass-bg: rgba(246, 248, 251, 0.90);
+    --chrome-glass-blur: blur(18px) saturate(150%);
 
     --card-bg: rgba(255, 255, 255, 0.86);
     --entry-bg: #ffffff;
@@ -114,7 +117,7 @@ html {
 #news,
 #research,
 #projects {
-    scroll-margin-top: calc(var(--site-nav-height, 3.15rem) + var(--nav-anchor-gap, 1.75rem));
+    scroll-margin-top: calc(var(--site-nav-height, 3.15rem) + env(safe-area-inset-top, 0px) + var(--nav-anchor-gap, 1.75rem));
 }
 
 body {
@@ -160,7 +163,7 @@ body::before {
 .page-body {
     position: relative;
     flex: 1 0 auto;
-    padding: 2.25rem 1rem 3rem;
+    padding: calc(var(--site-nav-height, 3.15rem) + env(safe-area-inset-top, 0px) + 2rem) 1rem 3rem;
 }
 
 h1, h2, h3, h4 {
@@ -178,14 +181,16 @@ h1, h2, h3, h4 {
     gap: 1.75rem;
 }
 
-/* 顶部贯通导航条 + 深浅色单图标切换按钮 */
+/* 顶部贯通导航条：固定贴顶并覆盖 iOS 状态栏安全区，防止滚动内容透到状态栏上方 */
 .site-nav-bar {
-    --site-nav-height: 3.15rem;
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
     flex-shrink: 0;
     z-index: 200;
     width: 100%;
+    padding-top: env(safe-area-inset-top, 0px);
     background: var(--chrome-glass-bg);
     backdrop-filter: var(--chrome-glass-blur);
     -webkit-backdrop-filter: var(--chrome-glass-blur);
@@ -240,10 +245,11 @@ h1, h2, h3, h4 {
 .site-nav-list {
     list-style: none;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
     gap: 0.2rem 0.35rem;
+    white-space: nowrap;
 }
 
 .site-nav-link {
@@ -256,6 +262,7 @@ h1, h2, h3, h4 {
     letter-spacing: 0.04em;
     padding: 0.38rem 0.85rem;
     border-radius: 999px;
+    white-space: nowrap;
     transition: color 0.18s ease, background-color 0.18s ease;
 }
 
@@ -928,7 +935,40 @@ main {
 
 @media (max-width: 650px) {
     .site-nav-inner {
-        padding: 0 2.5rem 0 0.5rem;
+        max-width: 100%;
+        padding: 0 clamp(0.5rem, 2.5vw, 0.9rem);
+        justify-content: space-between;
+        gap: 0.35rem;
+    }
+
+    .site-nav-list {
+        flex: 1 1 auto;
+        min-width: 0;
+        justify-content: center;
+        gap: clamp(0.05rem, 1vw, 0.25rem);
+    }
+
+    .site-nav-link {
+        font-size: clamp(0.68rem, 3.1vw, 0.78rem);
+        letter-spacing: 0.01em;
+        padding: 0.34rem clamp(0.36rem, 1.8vw, 0.68rem);
+    }
+
+    .theme-toggle-btn {
+        position: static;
+        transform: none;
+        flex: 0 0 auto;
+        width: 1.9rem;
+        height: 1.9rem;
+    }
+
+    .theme-icon {
+        width: 0.95rem;
+        height: 0.95rem;
+    }
+
+    .page-body {
+        padding: calc(var(--site-nav-height, 3.15rem) + env(safe-area-inset-top, 0px) + 1.35rem) 0.85rem 2.5rem;
     }
 
     .glass-card,
