@@ -8,13 +8,15 @@
     }
 
     var entries = Array.prototype.slice.call(list.querySelectorAll('.pub-entry'));
-    if (entries.length < 3) {
+    if (entries.length < 2) {
         return;
     }
 
     var frame = 0;
-    var col1 = null;
-    var col2 = null;
+    var observer = null;
+    var lastWidth = -1;
+    var lastCols = -1;
+    var lastHeights = null;
 
     function remPx() {
         return parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -31,7 +33,7 @@
     function columnCount(listWidth) {
         var colMin = COL_MIN_REM * remPx();
         var gap = GAP_REM * remPx();
-        if (listWidth >= 3 * colMin + 2 * gap - 0.5) {
+        if (entries.length >= 3 && listWidth >= 3 * colMin + 2 * gap - 0.5) {
             return 3;
         }
         if (listWidth >= 2 * colMin + gap - 0.5) {
@@ -40,18 +42,22 @@
         return 1;
     }
 
-    function ensureColumns() {
-        if (!col1 || !col1.isConnected) {
-            col1 = list.querySelector('.pub-col--1');
-            col2 = list.querySelector('.pub-col--2');
+    function currentHeights() {
+        return entries.map(function (entry) {
+            return entry.offsetHeight;
+        });
+    }
+
+    function sameHeights(a, b) {
+        if (!a || !b || a.length !== b.length) {
+            return false;
         }
-        if (!col1) {
-            col1 = document.createElement('div');
-            col1.className = 'pub-col pub-col--1';
-            col2 = document.createElement('div');
-            col2.className = 'pub-col pub-col--2';
+        for (var i = 0; i < a.length; i++) {
+            if (Math.abs(a[i] - b[i]) > 1) {
+                return false;
+            }
         }
-        return [col1, col2];
+        return true;
     }
 
     function restoreFlatOrder() {
@@ -65,62 +71,82 @@
     }
 
     function clearLayoutState() {
-        list.classList.remove('pub-list--cols-2', 'pub-list--cols-3', 'pub-list--measure-2');
+        list.classList.remove(
+            'pub-list--cols-2',
+            'pub-list--cols-3',
+            'pub-list--measure-2',
+            'pub-list--measure-3'
+        );
         restoreFlatOrder();
     }
 
-    function measureTwoColHeights() {
-        list.classList.add('pub-list--measure-2');
-        var heights = {
-            h1: entries[0].offsetHeight,
-            h2: entries[1].offsetHeight,
-            h3: entries[2].offsetHeight
-        };
-        list.classList.remove('pub-list--measure-2');
+    function measureHeights(cols) {
+        var measureClass = cols === 3 ? 'pub-list--measure-3' : 'pub-list--measure-2';
+        list.classList.add(measureClass);
+        var heights = currentHeights();
+        list.classList.remove(measureClass);
         return heights;
     }
 
-    function applyTwoColLayout(trailRight) {
-        var columns = ensureColumns();
-        var leftCol = columns[0];
-        var rightCol = columns[1];
+    function applyMultiColLayout(cols, heights) {
+        var gap = gapPx();
+        var colNodes = [];
+        var colHeights = [];
 
-        restoreFlatOrder();
-        list.classList.add('pub-list--cols-2');
-        list.appendChild(leftCol);
-        list.appendChild(rightCol);
-
-        if (trailRight) {
-            leftCol.appendChild(entries[0]);
-            rightCol.appendChild(entries[1]);
-            rightCol.appendChild(entries[2]);
-            return;
+        for (var i = 0; i < cols; i++) {
+            var col = document.createElement('div');
+            col.className = 'pub-col pub-col--' + (i + 1);
+            colNodes.push(col);
+            colHeights.push(0);
         }
 
-        leftCol.appendChild(entries[0]);
-        leftCol.appendChild(entries[2]);
-        rightCol.appendChild(entries[1]);
+        restoreFlatOrder();
+        list.classList.add(cols === 3 ? 'pub-list--cols-3' : 'pub-list--cols-2');
+        colNodes.forEach(function (col) {
+            list.appendChild(col);
+        });
+
+        entries.forEach(function (entry, idx) {
+            var bestCol = 0;
+            for (var c = 1; c < cols; c++) {
+                if (colHeights[c] < colHeights[bestCol]) {
+                    bestCol = c;
+                }
+            }
+            colNodes[bestCol].appendChild(entry);
+            colHeights[bestCol] += (colHeights[bestCol] > 0 ? gap : 0) + heights[idx];
+        });
     }
 
     function layoutPubList() {
+        var width = Math.round(list.clientWidth);
+        var cols = columnCount(width);
+        var liveHeights = currentHeights();
+
+        if (width === lastWidth && cols === lastCols && sameHeights(liveHeights, lastHeights)) {
+            return;
+        }
+
+        if (observer) {
+            observer.disconnect();
+        }
+
         clearLayoutState();
-
-        var cols = columnCount(list.clientWidth);
-        if (cols === 3) {
-            list.classList.add('pub-list--cols-3');
-            return;
-        }
-        if (cols === 1) {
-            return;
+        if (cols > 1) {
+            var heights = measureHeights(cols);
+            applyMultiColLayout(cols, heights);
         }
 
-        var measured = measureTwoColHeights();
-        var gap = gapPx();
-        var heightTrailLeft = Math.max(measured.h1 + gap + measured.h3, measured.h2);
-        var heightTrailRight = Math.max(measured.h1, measured.h2 + gap + measured.h3);
-        var trailRight = heightTrailRight < heightTrailLeft;
+        lastWidth = Math.round(list.clientWidth);
+        lastCols = cols;
+        lastHeights = currentHeights();
 
-        applyTwoColLayout(trailRight);
+        if (observer) {
+            observer.observe(list);
+            entries.forEach(function (entry) {
+                observer.observe(entry);
+            });
+        }
     }
 
     function scheduleLayout() {
@@ -131,15 +157,25 @@
     window.addEventListener('load', scheduleLayout);
     window.addEventListener('resize', scheduleLayout);
 
+    entries.forEach(function (entry) {
+        entry.querySelectorAll('img').forEach(function (img) {
+            if (!img.complete) {
+                img.addEventListener('load', scheduleLayout, { once: true });
+            }
+        });
+    });
+
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(scheduleLayout).catch(function () {});
     }
 
     if (typeof ResizeObserver !== 'undefined') {
-        var observer = new ResizeObserver(scheduleLayout);
+        observer = new ResizeObserver(scheduleLayout);
         observer.observe(list);
         entries.forEach(function (entry) {
             observer.observe(entry);
         });
+    } else {
+        scheduleLayout();
     }
 })();
