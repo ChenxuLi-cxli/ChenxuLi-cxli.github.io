@@ -1,11 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Chenxu Li — Ph.D. student at Nanjing University. Research in embodied AI, mobile manipulation, and robotics.">
     <title>Chenxu Li · Nanjing University</title>
-    <link rel="stylesheet" href="css/style.css">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('site-theme');
+                if (saved === 'light' || saved === 'dark') {
+                    document.documentElement.setAttribute('data-theme', saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="css/style.css?v=20261224c">
 </head>
 <body>
     <nav class="site-nav-bar" aria-label="Quick navigation">
@@ -16,6 +26,15 @@
                 <li><a href="#research" class="site-nav-link">Research</a></li>
                 <li><a href="#projects" class="site-nav-link">Projects</a></li>
             </ul>
+            <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Switch to light mode" title="Switch to light mode">
+                <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.5"></circle>
+                    <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+                </svg>
+                <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
         </div>
     </nav>
 
@@ -27,9 +46,6 @@
     </div>
 
     <div class="page-body">
-    <div class="bg-shape shape1"></div>
-    <div class="bg-shape shape2"></div>
-
     <div class="container">
         <main>
         <section id="site-top" class="glass-card intro-section">
@@ -111,7 +127,9 @@
 
             <div class="pub-list">
                 <article class="pub-entry">
-                    <img src="assets/RoboGuardian.png" alt="Teaser figure for RoboGuardian: fault-aware execution and memory maintenance for embodied agent harnesses" class="pub-teaser" loading="lazy">
+                    <div class="pub-media">
+                        <img src="assets/RoboGuardian.png" alt="Teaser figure for RoboGuardian: fault-aware execution and memory maintenance for embodied agent harnesses" class="pub-teaser" loading="lazy">
+                    </div>
                     <div class="pub-body">
                         <h4 class="pub-title">RoboGuardian: Fault-Aware Execution and Memory Maintenance for Embodied Agent Harness Frameworks</h4>
                         <p class="pub-authors">Zijie Gao<span class="eq">*</span>, <span class="pub-author-self">Chenxu Li</span><span class="eq">*</span>, Zixuan Chen<span class="eq">†</span>, Jiapeng Xu, Wenquan Zhang, Yizhou Zhu, Rongjin Zheng, Xinke Wang, Jieqi Shi<span class="eq">†</span>, Jing Huo<span class="eq">†</span>, Yang Gao</p>
@@ -127,7 +145,9 @@
                 </article>
 
                 <article class="pub-entry">
-                    <img src="assets/MoMaStage.png" alt="Teaser figure for MoMaStage: skill-state graph and long-horizon mobile manipulation" class="pub-teaser" loading="lazy">
+                    <div class="pub-media">
+                        <img src="assets/MoMaStage.png" alt="Teaser figure for MoMaStage: skill-state graph and long-horizon mobile manipulation" class="pub-teaser" loading="lazy">
+                    </div>
                     <div class="pub-body">
                         <h4 class="pub-title">MoMaStage: Skill-State Graph Guided Planning and Closed-Loop Execution for Long-Horizon Indoor Mobile Manipulation</h4>
                         <p class="pub-authors"><span class="pub-author-self">Chenxu Li</span><span class="eq">*</span>, Zixuan Chen<span class="eq">*</span>, Yetao Li, Jiapeng Xu, Hongyu Ding, Jieqi Shi, Jing Huo, Yang Gao</p>
@@ -143,7 +163,10 @@
                 </article>
 
                 <article class="pub-entry">
-                    <img src="assets/V-Dreamer.png" alt="Teaser figure for V-Dreamer: simulation and trajectory synthesis via video generation" class="pub-teaser" loading="lazy">
+                    <div class="pub-media pub-media--stacked">
+                        <img src="assets/V-Dreamer.png" alt="Teaser figure for V-Dreamer: simulation and trajectory synthesis via video generation" class="pub-teaser" loading="lazy">
+                        <img src="assets/V-Dreamer-method.png" alt="Method pipeline of V-Dreamer: semantic-to-physics scene synthesis, video-prior trajectory generation, and sim-to-real alignment" class="pub-teaser" loading="lazy">
+                    </div>
                     <div class="pub-body">
                         <h4 class="pub-title">V-Dreamer: Automating Robotic Simulation and Trajectory Synthesis via Video Generation Priors</h4>
                         <p class="pub-authors">Songjia He<span class="eq">*</span>, Zixuan Chen<span class="eq">*</span>, Hongyu Ding, Dian Shao, Jieqi Shi<span class="eq">†</span>, <span class="pub-author-self">Chenxu Li</span>, Jing Huo<span class="eq">†</span>, Yang Gao</p>
@@ -158,7 +181,10 @@
                 </article>
 
                 <article class="pub-entry">
-                    <img src="assets/RadioShock.png" alt="Teaser figure for RadioShock: over-the-air adversarial attacks on wireless communication" class="pub-teaser" loading="lazy">
+                    <div class="pub-media pub-media--stacked">
+                        <img src="assets/RadioShock.png" alt="Teaser figure for RadioShock: over-the-air adversarial attacks on wireless communication" class="pub-teaser" loading="lazy">
+                        <img src="assets/RadioShock-method.png" alt="System overview of RadioShock: universal compact perturbation, multi-domain fusion constraint, and channel adaptation" class="pub-teaser" loading="lazy">
+                    </div>
                     <div class="pub-body">
                         <h4 class="pub-title">RadioShock: Over-the-Air Adversarial Attacks on Wireless Communication</h4>
                         <p class="pub-authors">Wenhao Li, <span class="pub-author-self">Chenxu Li</span>, Guoming Zhang, Zhijian Huang, Gang Qu, Xiuzhen Cheng, Jun Luo, Pengfei Hu<span class="eq">†</span></p>
@@ -203,7 +229,26 @@
         </div>
     </footer>
     <script src="js/intro-layout.js"></script>
-    <script src="js/pub-layout.js"></script>
     <script src="js/overscroll-chrome.js"></script>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var btn = document.getElementById('theme-toggle');
+            if (!btn) return;
+            function syncButton() {
+                var isDark = root.getAttribute('data-theme') !== 'light';
+                var label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+                btn.setAttribute('aria-label', label);
+                btn.setAttribute('title', label);
+            }
+            btn.addEventListener('click', function () {
+                var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+                root.setAttribute('data-theme', next);
+                syncButton();
+                try { localStorage.setItem('site-theme', next); } catch (e) {}
+            });
+            syncButton();
+        })();
+    </script>
 </body>
 </html>
